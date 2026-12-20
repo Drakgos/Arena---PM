@@ -1,7 +1,11 @@
 package pt.ipt.tpsi.quizarena.data
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -16,6 +20,25 @@ val ArenaJson: Json = Json {
     coerceInputValues = true
     isLenient = true
 }
+
+/**
+ * O servidor envia por vezes inteiros em formato decimal (ex.: `"time_s": 60.0`), que o
+ * kotlinx.serialization recusa em campos `Int`. Converte todos os números sem parte decimal
+ * para literais inteiros antes de descodificar (campos `Double` continuam a aceitá-los).
+ */
+fun normalizeNumbers(e: JsonElement): JsonElement = when (e) {
+    is JsonObject -> JsonObject(e.mapValues { normalizeNumbers(it.value) })
+    is JsonArray -> JsonArray(e.map { normalizeNumbers(it) })
+    is JsonPrimitive -> {
+        val d = if (!e.isString) e.doubleOrNull else null
+        if (d != null && d == Math.floor(d) && !d.isInfinite() && Math.abs(d) < 1e15 && !e.content.all { it.isDigit() || it == '-' }) {
+            JsonPrimitive(d.toLong())
+        } else e
+    }
+}
+
+/** Lê texto JSON tolerando inteiros escritos como decimais. */
+fun parseArenaJson(text: String): JsonElement = normalizeNumbers(ArenaJson.parseToJsonElement(text))
 
 /** Eventos recebidos do servidor, já tipados. Tipos desconhecidos são descartados. */
 sealed interface ServerEvent {
@@ -38,8 +61,8 @@ object Protocol {
      * Converte uma mensagem de texto do WebSocket num [ServerEvent].
      * Devolve `null` para mensagens mal formadas ou de tipo desconhecido (ex.: `circuit_state`).
      */
-    fun parse(text: String): ServerEvent? = try {
-        val env = ArenaJson.decodeFromString(Envelope.serializer(), text)
+    fun parse(text: String, onError: (Exception) -> Unit = {}): ServerEvent? = try {
+        val env = ArenaJson.decodeFromJsonElement(Envelope.serializer(), parseArenaJson(text))
         val d = env.d ?: JsonObject(emptyMap())
         when (env.t) {
             "lobby" -> ServerEvent.Lobby(ArenaJson.decodeFromJsonElement(LobbyData.serializer(), d))
@@ -56,6 +79,7 @@ object Protocol {
             else -> null // circuit_state e tipos futuros: ignorar
         }
     } catch (e: Exception) {
+        onError(e)
         null
     }
 

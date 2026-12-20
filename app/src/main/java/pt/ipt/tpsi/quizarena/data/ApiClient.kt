@@ -59,7 +59,7 @@ class ApiClient(private val http: OkHttpClient) {
                     val text = response.body.string()
                     if (!response.isSuccessful) throw ArenaException(Messages.http(response.code, ctx))
                     try {
-                        ArenaJson.decodeFromString(serializer, text)
+                        ArenaJson.decodeFromJsonElement(serializer, parseArenaJson(text))
                     } catch (e: Exception) {
                         throw ArenaException("Resposta inesperada do servidor", e)
                     }

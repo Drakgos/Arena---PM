@@ -4,6 +4,7 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.channels.trySendBlocking
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import android.util.Log
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
@@ -38,7 +39,8 @@ class GameSocket(private val http: OkHttpClient) {
             }
 
             override fun onMessage(webSocket: WebSocket, text: String) {
-                Protocol.parse(text)?.let { trySendBlocking(SocketEvent.Message(it)) }
+                val ev = Protocol.parse(text) { e -> Log.w(TAG, "Mensagem ignorada (${e.javaClass.simpleName}: ${e.message}): ${text.take(200)}") }
+                ev?.let { trySendBlocking(SocketEvent.Message(it)) }
             }
 
             override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
@@ -68,6 +70,8 @@ class GameSocket(private val http: OkHttpClient) {
     fun send(text: String): Boolean = socket?.send(text) ?: false
 
     /** Fecho voluntário com o código padrão 1000. */
+    private companion object { const val TAG = "QuizArena" }
+
     fun close() {
         closedByUs = true
         socket?.close(1000, "bye")

@@ -23,12 +23,28 @@ Pela linha de comandos:
 ./gradlew testDebugUnitTest    # testes unitários (motor do circuito e protocolo)
 ```
 
+Emulador recomendado: Pixel 7 com a imagem *Android 15 (API 35) Google APIs x86_64*. Se o caminho do SDK ou da pasta
+`.android` tiver acentos, o emulador não arranca o sistema (o adb fica "offline"); nesse caso definir
+`ANDROID_USER_HOME=C:\android-home` e apontar o SDK através de uma junção sem acentos (ex.: `C:\android-sdk`).
+
 > **Nota (Windows):** se o nome do utilizador tiver acentos (ex.: `C:\Users\Gonçalo`), o executor de testes
 > do Gradle não arranca. Solução: colocar o projeto num caminho sem acentos (ex.: `C:\Projetos\Arena---PM`)
 > e a cache do Gradle também, definindo a variável de ambiente de utilizador `GRADLE_USER_HOME=C:\gradle`.
 
 Para jogar no emulador sem telemóvel, usar **Extended controls → Virtual sensors → Device Pose** para
 inclinar o dispositivo virtual durante o Circuito de Energia.
+
+## Capturas de ecrã
+
+Tiradas no emulador (Pixel 7, Android 15), numa partida real contra o servidor oficial:
+
+| Entrada | Criar sala | Lobby | Circuito de Energia | Resultado (circuito) |
+|---|---|---|---|---|
+| ![](docs/capturas/01-entrada.png) | ![](docs/capturas/02-criar-sala.png) | ![](docs/capturas/03-lobby.png) | ![](docs/capturas/04-circuito.png) | ![](docs/capturas/05-resultado-circuito.png) |
+
+| Escolha múltipla | Espera | Resultado da ronda | Pódio final | Erro |
+|---|---|---|---|---|
+| ![](docs/capturas/06-escolha-multipla.png) | ![](docs/capturas/07-espera.png) | ![](docs/capturas/08-resultado-ronda.png) | ![](docs/capturas/09-podio.png) | ![](docs/capturas/10-erro-sala-inexistente.png) |
 
 ## Funcionalidades implementadas
 
@@ -117,6 +133,8 @@ Foram detetadas ao testar contra `quiz-arena.pmonteiro.ovh` e a app trata ambos 
 | Nomes únicos na sala | Aceita nomes repetidos | A app verifica antes de entrar |
 | Circuito: `correct_option.id/text` a `null` | Strings vazias | Não são usados no circuito |
 | `GET /results` | Devolveu erro 500 após o fim | Só é usado como recurso se a ligação cair |
+| Inteiros (`time_s`, …) | Por vezes chegam como decimais (`60.0`) | Os números inteiros escritos como decimais são convertidos antes de descodificar |
+| — | `round expired` para `progress` que chegam depois do prazo (latência) | Ignorado no circuito; a app deixa de enviar `progress` quando o tempo local acaba |
 
 ## minSdk
 
@@ -146,9 +164,14 @@ código de criação são guardados em `SharedPreferences` privadas da app, o qu
 
 - `CircuitEngineTest`: `hold_ms` contínuo, reinício ao sair do raio, ordem dos nós, meta só depois de todos
   os nós, limites de `hold_ms`, esfera sempre dentro da arena.
-- `ProtocolTest`: campos e tipos desconhecidos ignorados, parâmetros do circuito, `round_end` com nulos,
+- `ProtocolTest`: `round_start` real do servidor, inteiros em formato decimal, campos e tipos desconhecidos ignorados, parâmetros do circuito, `round_end` com nulos,
   formato exato das mensagens enviadas (`answer`, `progress` com coordenadas limitadas a `[0,1]`,
   `circuit_result`), níveis com `title`/`name`, sessão real sem `player_count`, `pong` sem `d`.
+- **Teste no emulador:** partida completa no nível "Sensores" (dois circuitos e uma escolha múltipla) contra
+  o servidor real, com um segundo jogador simulado. A inclinação foi simulada pela consola do emulador
+  (`sensor set acceleration`). Foram verificados: criação de sala (incluindo o erro de código inválido),
+  lobby, ativação sequencial dos nós por acelerómetro, pontuação do circuito, resposta, espera,
+  resultado, pódio, botão Sair e o erro de sala inexistente.
 - **Teste de integração manual:** um script simulou dois jogadores contra o servidor real num nível com
   duas rondas de circuito e uma de escolha múltipla. Validou a criação da sala, o lobby, o arranque,
   `progress`/`circuit_result` (200 pontos por circuito concluído), `answer`/`answer_ack`/`answer_count`, o
@@ -156,8 +179,7 @@ código de criação são guardados em `SharedPreferences` privadas da app, o qu
 
 ## Requisitos por concluir / limitações conhecidas
 
-- A interface ainda **não foi testada num dispositivo físico** (a equipa não tem telemóvel Android).
-  A compilação, os testes unitários e o protocolo contra o servidor estão verificados.
+- A interface foi testada em **emulador**, mas não num dispositivo físico (a equipa não tem telemóvel Android).
   A afinação da sensibilidade da inclinação (`ACCEL`, `FRICTION_PER_STEP` em `CircuitEngine`) pode precisar
   de ajuste num telemóvel real.
 - Não há reconexão automática se a rede cair a meio da partida: a app tenta obter os resultados finais

@@ -100,4 +100,24 @@ class ProtocolTest {
     fun `pong sem campo d é aceite`() {
         assertEquals(ServerEvent.Pong, Protocol.parse("""{"t":"pong"}"""))
     }
+
+    @Test
+    fun `round_start real do servidor é lido`() {
+        val txt = """{"t":"round_start","d":{"round_idx":0,"total_rounds":3,"time_s":60,"challenge":{"id":"q_ff726989-fca7-4c","type":"energy_circuit","prompt":"Circuito de energia","media":null,"time_s":60,"options":[],"params":{"energy_points":[{"id":"e1","x":0.15,"y":0.2,"radius":0.06},{"id":"e2","x":0.5,"y":0.55,"radius":0.06},{"id":"e3","x":0.28,"y":0.82,"radius":0.06}],"goal":{"x":0.85,"y":0.8,"radius":0.12},"hold_ms":1000,"scoring":{"points_per_orb":10,"completion_bonus":100,"arrival_bonus":20,"max_time_s":60}},"fallback":null,"description":"Mundo 1"}}}"""
+        val ev = Protocol.parse(txt)
+        assertNotNull("round_start foi descartado", ev)
+        ev as ServerEvent.RoundStart
+        assertNotNull(Protocol.circuitParams(ev.data.challenge))
+    }
+
+    @Test
+    fun `inteiros em formato decimal são aceites`() {
+        val ev = Protocol.parse("""{"t":"round_start","d":{"round_idx":0.0,"total_rounds":3,"time_s":60.0,"challenge":{"id":"q","type":"multiple_choice","prompt":"P","time_s":30.0,"options":[{"id":"A","text":"x"}]}}}""")
+        ev as ServerEvent.RoundStart
+        assertEquals(60, ev.data.timeS)
+        val end = Protocol.parse("""{"t":"round_end","d":{"round_idx":1,"scores":[{"name":"Ana","score":10.0}]}}""") as ServerEvent.RoundEnd
+        assertEquals(10, end.data.scores.first().score)
+        val prog = Protocol.parse("""{"t":"round_start","d":{"round_idx":1,"time_s":45,"challenge":{"type":"energy_circuit","params":{"energy_points":[{"id":"e1","x":1.0,"y":0.5,"radius":0.06}],"goal":{"x":0.8,"y":0.85,"radius":0.08}}}}}""") as ServerEvent.RoundStart
+        assertEquals(1.0, Protocol.circuitParams(prog.data.challenge)!!.energyPoints.first().x, 0.0)
+    }
 }
