@@ -11,6 +11,8 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
+import kotlin.math.abs
+import kotlin.math.floor
 import kotlin.math.round
 
 /** Configuração JSON única da app: tolerante a campos desconhecidos (requisito 3.1). */
@@ -26,19 +28,19 @@ val ArenaJson: Json = Json {
  * kotlinx.serialization recusa em campos `Int`. Converte todos os números sem parte decimal
  * para literais inteiros antes de descodificar (campos `Double` continuam a aceitá-los).
  */
-fun normalizeNumbers(e: JsonElement): JsonElement = when (e) {
+internal fun normalizeNumbers(e: JsonElement): JsonElement = when (e) {
     is JsonObject -> JsonObject(e.mapValues { normalizeNumbers(it.value) })
     is JsonArray -> JsonArray(e.map { normalizeNumbers(it) })
     is JsonPrimitive -> {
         val d = if (!e.isString) e.doubleOrNull else null
-        if (d != null && d == Math.floor(d) && !d.isInfinite() && Math.abs(d) < 1e15 && !e.content.all { it.isDigit() || it == '-' }) {
+        if (d != null && d == floor(d) && !d.isInfinite() && abs(d) < 1e15 && !e.content.all { it.isDigit() || it == '-' }) {
             JsonPrimitive(d.toLong())
         } else e
     }
 }
 
 /** Lê texto JSON tolerando inteiros escritos como decimais. */
-fun parseArenaJson(text: String): JsonElement = normalizeNumbers(ArenaJson.parseToJsonElement(text))
+internal fun parseArenaJson(text: String): JsonElement = normalizeNumbers(ArenaJson.parseToJsonElement(text))
 
 /** Eventos recebidos do servidor, já tipados. Tipos desconhecidos são descartados. */
 sealed interface ServerEvent {
@@ -62,8 +64,11 @@ object Protocol {
      * Devolve `null` para mensagens mal formadas ou de tipo desconhecido (ex.: `circuit_state`).
      */
     fun parse(text: String, onError: (Exception) -> Unit = {}): ServerEvent? = try {
-        val env = ArenaJson.decodeFromJsonElement(Envelope.serializer(), parseArenaJson(text))
-        val d = env.d ?: JsonObject(emptyMap())
+        // Só o envelope é lido primeiro; a normalização dos números (que reconstrói a árvore)
+        // fica para os tipos tratados, evitando o custo nas mensagens ignoradas de alta
+        // frequência, como `circuit_state`.
+        val env = ArenaJson.decodeFromString(Envelope.serializer(), text)
+        val d by lazy { env.d?.let(::normalizeNumbers) ?: JsonObject(emptyMap()) }
         when (env.t) {
             "lobby" -> ServerEvent.Lobby(ArenaJson.decodeFromJsonElement(LobbyData.serializer(), d))
             "state" -> ServerEvent.State(ArenaJson.decodeFromJsonElement(SessionInfo.serializer(), d))

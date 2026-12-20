@@ -40,11 +40,11 @@ Tiradas no emulador (Pixel 7, Android 15), numa partida real contra o servidor o
 
 | Entrada | Criar sala | Lobby | Circuito de Energia | Resultado (circuito) |
 |---|---|---|---|---|
-| ![](docs/capturas/01-entrada.png) | ![](docs/capturas/02-criar-sala.png) | ![](docs/capturas/03-lobby.png) | ![](docs/capturas/04-circuito.png) | ![](docs/capturas/05-resultado-circuito.png) |
+| ![Ecrã de entrada com nome e código da sala](docs/capturas/01-entrada.png) | ![Criar sala de teste com escolha de nível](docs/capturas/02-criar-sala.png) | ![Lobby com código da sala e lista de jogadores](docs/capturas/03-lobby.png) | ![Ronda de Circuito de Energia com esfera e nós](docs/capturas/04-circuito.png) | ![Resultado de uma ronda de circuito](docs/capturas/05-resultado-circuito.png) |
 
 | Escolha múltipla | Espera | Resultado da ronda | Pódio final | Erro |
 |---|---|---|---|---|
-| ![](docs/capturas/06-escolha-multipla.png) | ![](docs/capturas/07-espera.png) | ![](docs/capturas/08-resultado-ronda.png) | ![](docs/capturas/09-podio.png) | ![](docs/capturas/10-erro-sala-inexistente.png) |
+| ![Pergunta de escolha múltipla com quatro opções](docs/capturas/06-escolha-multipla.png) | ![Resposta enviada, à espera dos outros jogadores](docs/capturas/07-espera.png) | ![Resultado da ronda com resposta certa e classificação](docs/capturas/08-resultado-ronda.png) | ![Pódio final](docs/capturas/09-podio.png) | ![Mensagem de erro Sala inexistente](docs/capturas/10-erro-sala-inexistente.png) |
 
 ## Funcionalidades implementadas
 

@@ -124,6 +124,7 @@ fun EntryScreen(
             SectionCard {
                 Text("Código da sala", style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(8.dp))
+                val codeStyle = MaterialTheme.typography.headlineMedium.copy(textAlign = TextAlign.Center, letterSpacing = 8.sp)
                 OutlinedTextField(
                     value = code,
                     onValueChange = { v ->
@@ -132,12 +133,12 @@ fun EntryScreen(
                     placeholder = {
                         Text(
                             "ABC12",
-                            style = MaterialTheme.typography.headlineMedium.copy(textAlign = TextAlign.Center, letterSpacing = 8.sp),
+                            style = codeStyle,
                             modifier = Modifier.fillMaxWidth(),
                         )
                     },
                     singleLine = true,
-                    textStyle = MaterialTheme.typography.headlineMedium.copy(textAlign = TextAlign.Center, letterSpacing = 8.sp),
+                    textStyle = codeStyle,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, imeAction = ImeAction.Go),
                     keyboardActions = KeyboardActions(onGo = { focus.clearFocus(); onJoin(code, name) }),
                     modifier = Modifier.fillMaxWidth(),

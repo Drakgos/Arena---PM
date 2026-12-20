@@ -1,10 +1,10 @@
 package pt.ipt.tpsi.quizarena.data
 
+import android.util.Log
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.channels.trySendBlocking
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
-import android.util.Log
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
@@ -70,11 +70,13 @@ class GameSocket(private val http: OkHttpClient) {
     fun send(text: String): Boolean = socket?.send(text) ?: false
 
     /** Fecho voluntário com o código padrão 1000. */
-    private companion object { const val TAG = "QuizArena" }
-
     fun close() {
         closedByUs = true
         socket?.close(1000, "bye")
         socket = null
+    }
+
+    private companion object {
+        const val TAG = "QuizArena"
     }
 }
