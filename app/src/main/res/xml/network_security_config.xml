@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- O servidor oficial só disponibiliza HTTP/WS sem TLS. Permitimos tráfego em claro
+     APENAS para esse domínio; todos os outros continuam a exigir HTTPS. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">quiz-arena.pmonteiro.ovh</domain>
+    </domain-config>
+</network-security-config>

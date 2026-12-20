@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="arena_bg">#FF0F1226</color>
+    <color name="arena_accent">#FF7C5CFF</color>
+</resources>
