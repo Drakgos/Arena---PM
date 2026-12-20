@@ -12,7 +12,7 @@ desenvolvido para a UC de Programação Mobile do TESP TPSI (IPT).
 
 ## Como compilar e executar
 
-1. Abrir a pasta do repositório no **Android Studio** (versão recente, com AGP 9.5).
+1. Abrir a pasta do repositório no **Android Studio** (2026.2 ou mais recente; o projeto usa o AGP 9.4).
 2. Deixar o Gradle sincronizar (o *wrapper* descarrega o Gradle 9.6.0 automaticamente).
 3. Executar a configuração `app` num telemóvel ou emulador com Android 8.0 ou superior.
 

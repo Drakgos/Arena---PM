@@ -54,6 +54,11 @@
     invisíveis, o aviso "A ronda já terminou" no fim do circuito, e detalhes dos campos de texto.
 11. Guardou as capturas de ecrã em `docs/capturas/` e atualizou o README.
 
+12. O Android Studio instalado só aceitava o AGP até 9.4.0: baixou o plugin para 9.4.0 (compila e os
+    testes passam). O Android Studio também lançava o emulador pelo SDK no caminho com "ç", e por isso
+    o emulador não ligava; a configuração do SDK do Android Studio passou para `C:\android-sdk`.
+    Repôs também no `main` o commit das correções do emulador, que tinha ficado de fora do merge do PR #1.
+
 ## Decisões tomadas pela IA (a rever pelo grupo)
 
 - minSdk 26; orientação bloqueada em portrait; tema escuro próprio.
