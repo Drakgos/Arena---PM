@@ -295,6 +295,11 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 _game.update { it.copy(phase = Phase.GameOver, finalScores = ev.data.scores) }
             }
             is ServerEvent.Error -> {
+                // No circuito, `progress` em trânsito podem chegar depois do prazo do servidor
+                // (latência); o "round expired" daí resultante não é um erro do jogador.
+                if (ev.data.msg.trim().lowercase() == "round expired" &&
+                    _game.value.round?.kind == RoundKind.EnergyCircuit
+                ) return
                 val msg = Messages.serverError(ev.data.msg)
                 if (_game.value.phase == Phase.Connecting && ev.data.msg.trim().lowercase() == "room full") {
                     fail(msg)
@@ -439,6 +444,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             while (isActive) {
                 delay(Config.PROGRESS_INTERVAL_MS)
                 if (eng.completed) break
+                if (_game.value.timeUp) break
                 socket.send(Protocol.progress(info.index, eng.x, eng.y, eng.active, false))
             }
         }
