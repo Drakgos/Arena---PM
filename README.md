@@ -23,10 +23,9 @@ Pela linha de comandos:
 ./gradlew testDebugUnitTest    # testes unitários (motor do circuito e protocolo)
 ```
 
-> **Nota (Windows):** se o caminho do projeto ou do utilizador tiver acentos (ex.: `C:\Users\Gonçalo`),
-> a compilação funciona (ver `android.overridePathCheck` em `gradle.properties`), mas o executor de testes
-> do Gradle falha a arrancar. Nesse caso, correr os testes a partir de uma unidade virtual, por exemplo
-> `subst Q: "<pasta do projeto>"` e executar a partir de `Q:\`.
+> **Nota (Windows):** se o nome do utilizador tiver acentos (ex.: `C:\Users\Gonçalo`), o executor de testes
+> do Gradle não arranca. Solução: colocar o projeto num caminho sem acentos (ex.: `C:\Projetos\Arena---PM`)
+> e a cache do Gradle também, definindo a variável de ambiente de utilizador `GRADLE_USER_HOME=C:\gradle`.
 
 Para jogar no emulador sem telemóvel, usar **Extended controls → Virtual sensors → Device Pose** para
 inclinar o dispositivo virtual durante o Circuito de Energia.
