@@ -13,6 +13,8 @@
 2. *(anexou o PDF errado de outro exercício)* "iste e o projeto , consegues fazer ? se sim diz me quanto tempo de moras , pergunta me tudo o q precisas"
 3. *(anexou `Enunciado de Projeto_v1.1.docx`)* "mandei te o ficheiro errado era este trabalho"
 4. "Gonçalo Santos , Henrique Figueiredo , 2 nao tenho dispositivo android,3 como o trabalho e de grupo faz como achares melhor , 4 sim"
+5. "se o problema do meu nome ter ç usa c"
+6. "Sim, descarrega"
 
 ## Perguntas feitas pela IA e respostas
 
@@ -39,6 +41,23 @@
    aceites, sala inexistente com fecho 1006, `title`/`rounds` nos níveis) e corrigiu a app para as tratar.
    Em particular, a lista do lobby usava o nome como chave e iria falhar com nomes repetidos.
 7. Escreveu o README (funcionalidades, arquitetura, minSdk, permissões, limitações) e este registo.
+
+8. *(prompt 5: "se o problema do meu nome ter ç usa c")* Moveu o projeto para `C:\Projetos\Arena---PM` e a
+   cache do Gradle para `C:\gradle` (`GRADLE_USER_HOME`). Os testes passaram a correr sem truques.
+9. *(prompt 6: "Sim, descarrega")* Instalou a imagem Android 15 do emulador e criou um AVD Pixel 7. Para o
+   emulador arrancar, também teve de usar caminhos sem acentos (`ANDROID_USER_HOME=C:\android-home` e a
+   junção `C:\android-sdk`).
+10. Jogou partidas completas no emulador contra o servidor real, com um bot Node.js como segundo jogador
+    que também inclinava o emulador pela consola (`sensor set acceleration`). **Bug encontrado:** o servidor
+    envia por vezes inteiros como decimais (`"time_s":60.0`), e a app descartava todos os `round_start`.
+    Corrigido com a normalização dos números e testado. Também corrigiu: ícones da barra de estado
+    invisíveis, o aviso "A ronda já terminou" no fim do circuito, e detalhes dos campos de texto.
+11. Guardou as capturas de ecrã em `docs/capturas/` e atualizou o README.
+
+12. O Android Studio instalado só aceitava o AGP até 9.4.0: baixou o plugin para 9.4.0 (compila e os
+    testes passam). O Android Studio também lançava o emulador pelo SDK no caminho com "ç", e por isso
+    o emulador não ligava; a configuração do SDK do Android Studio passou para `C:\android-sdk`.
+    Repôs também no `main` o commit das correções do emulador, que tinha ficado de fora do merge do PR #1.
 
 ## Decisões tomadas pela IA (a rever pelo grupo)
 

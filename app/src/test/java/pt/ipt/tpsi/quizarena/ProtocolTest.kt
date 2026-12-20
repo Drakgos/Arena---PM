@@ -15,6 +15,7 @@ import pt.ipt.tpsi.quizarena.data.ArenaJson
 import pt.ipt.tpsi.quizarena.data.Level
 import pt.ipt.tpsi.quizarena.data.Protocol
 import pt.ipt.tpsi.quizarena.data.ServerEvent
+import pt.ipt.tpsi.quizarena.data.normalizeNumbers
 import pt.ipt.tpsi.quizarena.data.SessionInfo
 import kotlinx.serialization.builtins.ListSerializer
 
@@ -99,5 +100,43 @@ class ProtocolTest {
     @Test
     fun `pong sem campo d é aceite`() {
         assertEquals(ServerEvent.Pong, Protocol.parse("""{"t":"pong"}"""))
+    }
+
+    @Test
+    fun `round_start real do servidor é lido`() {
+        val txt = """{"t":"round_start","d":{"round_idx":0,"total_rounds":3,"time_s":60,"challenge":{"id":"q_ff726989-fca7-4c","type":"energy_circuit","prompt":"Circuito de energia","media":null,"time_s":60,"options":[],"params":{"energy_points":[{"id":"e1","x":0.15,"y":0.2,"radius":0.06},{"id":"e2","x":0.5,"y":0.55,"radius":0.06},{"id":"e3","x":0.28,"y":0.82,"radius":0.06}],"goal":{"x":0.85,"y":0.8,"radius":0.12},"hold_ms":1000,"scoring":{"points_per_orb":10,"completion_bonus":100,"arrival_bonus":20,"max_time_s":60}},"fallback":null,"description":"Mundo 1"}}}"""
+        val ev = Protocol.parse(txt)
+        assertNotNull("round_start foi descartado", ev)
+        ev as ServerEvent.RoundStart
+        assertNotNull(Protocol.circuitParams(ev.data.challenge))
+    }
+
+    @Test
+    fun `inteiros em formato decimal são aceites`() {
+        val ev = Protocol.parse("""{"t":"round_start","d":{"round_idx":0.0,"total_rounds":3,"time_s":60.0,"challenge":{"id":"q","type":"multiple_choice","prompt":"P","time_s":30.0,"options":[{"id":"A","text":"x"}]}}}""")
+        ev as ServerEvent.RoundStart
+        assertEquals(60, ev.data.timeS)
+        val end = Protocol.parse("""{"t":"round_end","d":{"round_idx":1,"scores":[{"name":"Ana","score":10.0}]}}""") as ServerEvent.RoundEnd
+        assertEquals(10, end.data.scores.first().score)
+        val prog = Protocol.parse("""{"t":"round_start","d":{"round_idx":1,"time_s":45,"challenge":{"type":"energy_circuit","params":{"energy_points":[{"id":"e1","x":1.0,"y":0.5,"radius":0.06}],"goal":{"x":0.8,"y":0.85,"radius":0.08}}}}}""") as ServerEvent.RoundStart
+        assertEquals(1.0, Protocol.circuitParams(prog.data.challenge)!!.energyPoints.first().x, 0.0)
+    }
+
+    @Test
+    fun `hold_ms decimal é aceite`() {
+        val ev = Protocol.parse("""{"t":"round_start","d":{"round_idx":0,"time_s":45,"challenge":{"type":"energy_circuit","params":{"energy_points":[{"id":"e1","x":0.2,"y":0.3,"radius":0.06}],"goal":{"x":0.8,"y":0.85,"radius":0.08},"hold_ms":1000.0}}}}""") as ServerEvent.RoundStart
+        assertEquals(1000, Protocol.circuitParams(ev.data.challenge)!!.holdMs)
+    }
+
+    @Test
+    fun `strings numéricas e inteiros enormes não são convertidos`() {
+        val err = Protocol.parse("""{"t":"error","d":{"msg":"60.0"}}""") as ServerEvent.Error
+        assertEquals("60.0", err.data.msg)
+        val big = normalizeNumbers(ArenaJson.parseToJsonElement("""{"a":1.0E16,"b":"60.0","c":3.0,"d":0.5}""")).jsonObject
+        assertEquals("1.0E16", big["a"]!!.jsonPrimitive.content)
+        assertTrue(big["b"]!!.jsonPrimitive.isString)
+        assertEquals("60.0", big["b"]!!.jsonPrimitive.content)
+        assertEquals("3", big["c"]!!.jsonPrimitive.content)
+        assertEquals("0.5", big["d"]!!.jsonPrimitive.content)
     }
 }

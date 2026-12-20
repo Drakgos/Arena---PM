@@ -124,14 +124,21 @@ fun EntryScreen(
             SectionCard {
                 Text("Código da sala", style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(8.dp))
+                val codeStyle = MaterialTheme.typography.headlineMedium.copy(textAlign = TextAlign.Center, letterSpacing = 8.sp)
                 OutlinedTextField(
                     value = code,
                     onValueChange = { v ->
                         code = v.filter { it.isLetterOrDigit() && it.code < 128 }.uppercase().take(Config.ROOM_CODE_LENGTH)
                     },
-                    placeholder = { Text("ABC12") },
+                    placeholder = {
+                        Text(
+                            "ABC12",
+                            style = codeStyle,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    },
                     singleLine = true,
-                    textStyle = MaterialTheme.typography.headlineMedium.copy(textAlign = TextAlign.Center, letterSpacing = 8.sp),
+                    textStyle = codeStyle,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, imeAction = ImeAction.Go),
                     keyboardActions = KeyboardActions(onGo = { focus.clearFocus(); onJoin(code, name) }),
                     modifier = Modifier.fillMaxWidth(),
@@ -170,7 +177,8 @@ fun EntryScreen(
                 OutlinedTextField(
                     value = creationCode,
                     onValueChange = { creationCode = it.take(32) },
-                    label = { Text("Código de criação (fornecido pelo docente)") },
+                    label = { Text("Código de criação") },
+                    supportingText = { Text("Fornecido pelo docente") },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, imeAction = ImeAction.Done),
                     modifier = Modifier.fillMaxWidth(),

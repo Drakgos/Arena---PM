@@ -1,5 +1,6 @@
 package pt.ipt.tpsi.quizarena.data
 
+import android.util.Log
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.channels.trySendBlocking
 import kotlinx.coroutines.flow.Flow
@@ -38,7 +39,8 @@ class GameSocket(private val http: OkHttpClient) {
             }
 
             override fun onMessage(webSocket: WebSocket, text: String) {
-                Protocol.parse(text)?.let { trySendBlocking(SocketEvent.Message(it)) }
+                val ev = Protocol.parse(text) { e -> Log.w(TAG, "Mensagem ignorada (${e.javaClass.simpleName}: ${e.message}): ${text.take(200)}") }
+                ev?.let { trySendBlocking(SocketEvent.Message(it)) }
             }
 
             override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
@@ -72,5 +74,9 @@ class GameSocket(private val http: OkHttpClient) {
         closedByUs = true
         socket?.close(1000, "bye")
         socket = null
+    }
+
+    private companion object {
+        const val TAG = "QuizArena"
     }
 }

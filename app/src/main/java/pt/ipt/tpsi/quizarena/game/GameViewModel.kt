@@ -295,8 +295,17 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 _game.update { it.copy(phase = Phase.GameOver, finalScores = ev.data.scores) }
             }
             is ServerEvent.Error -> {
+                val errKey = ev.data.msg.trim().lowercase()
+                val g = _game.value
+                // No circuito, `progress` em trânsito podem chegar depois do prazo do servidor
+                // (latência); o "round expired" daí resultante não é um erro do jogador.
+                // Só é silenciado perto do fim do tempo local (margem para dessincronização de
+                // relógio); antes disso continua a ser mostrado.
+                if (errKey == "round expired" && g.round?.kind == RoundKind.EnergyCircuit &&
+                    (g.timeUp || g.secondsLeft <= EXPIRED_GRACE_S)
+                ) return
                 val msg = Messages.serverError(ev.data.msg)
-                if (_game.value.phase == Phase.Connecting && ev.data.msg.trim().lowercase() == "room full") {
+                if (g.phase == Phase.Connecting && errKey == "room full") {
                     fail(msg)
                 } else {
                     snack(msg)
@@ -439,6 +448,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             while (isActive) {
                 delay(Config.PROGRESS_INTERVAL_MS)
                 if (eng.completed) break
+                if (_game.value.timeUp) break
                 socket.send(Protocol.progress(info.index, eng.x, eng.y, eng.active, false))
             }
         }
@@ -494,6 +504,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     private companion object {
         const val KEY_NAME = "player_name"
         const val KEY_CREATION = "creation_code"
+        /** Segundos finais do circuito em que um "round expired" é tratado como latência. */
+        const val EXPIRED_GRACE_S = 2
     }
 }
 
