@@ -7,8 +7,8 @@ desenvolvido para a UC de Programação Mobile do TESP TPSI (IPT).
 
 | Nome | Número de estudante |
 |------|---------------------|
-| Gonçalo Santos | _a preencher_ |
-| Henrique Figueiredo | _a preencher_ |
+| Gonçalo Santos | 28495 |
+| Henrique Figueiredo | 28494 |
 
 ## Como compilar e executar
 
