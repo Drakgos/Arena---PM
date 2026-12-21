@@ -6,7 +6,7 @@ desenvolvimento, como pede o ponto 9.1.3 do enunciado.
 | Ficheiro | Elemento | Ferramenta | Conteúdo |
 |----------|----------|------------|----------|
 | `goncalo-santos-claude-code.md` | Gonçalo Santos | Claude Code (Anthropic) | Resumo da sessão: prompts, perguntas, ações e decisões |
-| `goncalo-santos-claude-code-transcricao-completa.md` | Gonçalo Santos | Claude Code (Anthropic) | Exportação integral da mesma sessão (18 a 20/12/2026): todas as mensagens, respostas e comandos executados |
+| `goncalo-santos-claude-code-transcricao-completa.md` | Gonçalo Santos | Claude Code (Anthropic) | Exportação integral da mesma sessão (18 a 21/12/2026): todas as mensagens, respostas e comandos executados |
 
 Cada elemento deve acrescentar aqui os seus próprios registos (exportação integral das conversas).
 
