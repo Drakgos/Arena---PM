@@ -15,6 +15,12 @@
 4. "Gonçalo Santos , Henrique Figueiredo , 2 nao tenho dispositivo android,3 como o trabalho e de grupo faz como achares melhor , 4 sim"
 5. "se o problema do meu nome ter ç usa c"
 6. "Sim, descarrega"
+7. Pedidos seguintes (resumo; o texto exato está na transcrição completa): explicar como instalar no
+   telemóvel e abrir o emulador; números de estudante (28495 e 28494); resolver o erro "AGP 9.5.3
+   incompatível" e o emulador que não abria no Android Studio ("faz tudo tu n estou a conseguir");
+   aplicar a revisão do PR #3; exportar a conversa; "quero meter as setinhas para testar no simulador";
+   "quero que na versao para entregar tenha as setas pq n tenho android"; "como resolve a cena do
+   emulador nao abrir".
 
 ## Perguntas feitas pela IA e respostas
 
@@ -58,6 +64,21 @@
     testes passam). O Android Studio também lançava o emulador pelo SDK no caminho com "ç", e por isso
     o emulador não ligava; a configuração do SDK do Android Studio passou para `C:\android-sdk`.
     Repôs também no `main` o commit das correções do emulador, que tinha ficado de fora do merge do PR #1.
+
+13. Aplicou a revisão estática do PR #3 (ordem do código em `GameSocket`, menos alocações em
+    `Protocol.parse`, `round expired` silenciado só no fim do circuito, mais testes, texto alternativo
+    nas capturas). 18 testes a passar.
+14. Exportou a conversa completa para `historico-ia/` (removendo o e-mail e lembretes internos).
+15. Avisou que o enunciado proíbe setas no circuito. A pedido do aluno (sem telemóvel Android para a
+    demonstração), acrescentou setas que **só aparecem quando a app corre no emulador**
+    (`sensor/Emulator.kt`) e somam uma inclinação à do acelerómetro; num telemóvel real não aparecem.
+    O desvio ficou documentado no README.
+16. O emulador continuava a não abrir pelo Android Studio, que seguia o atalho `C:\android-sdk` até à
+    pasta com "ç". Moveu o SDK para `C:\Android\Sdk` (deixando atalhos nos caminhos antigos) e apontou
+    para lá as definições do Android Studio, o `local.properties` e `ANDROID_HOME`. O emulador passou a
+    abrir pelo Device Manager.
+17. Confirmou com o servidor real que, num circuito, a ronda só termina quando o tempo acaba e não há
+    `answer_count`; o aluno decidiu manter o ecrã de espera como está.
 
 ## Decisões tomadas pela IA (a rever pelo grupo)
 
