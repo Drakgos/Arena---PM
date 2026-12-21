@@ -408,6 +408,13 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         tiltX = x; tiltY = y
     }
 
+    // Inclinação simulada pelas setas do emulador (ver sensor/Emulator.kt).
+    @Volatile private var manualX = 0f
+    @Volatile private var manualY = 0f
+
+    /** Setas do emulador: soma uma inclinação fixa enquanto a seta está premida (0 ao largar). */
+    fun manualTilt(x: Float, y: Float) { manualX = x; manualY = y }
+
     /** Define a inclinação atual como "neutra" (útil quando se segura o telemóvel inclinado). */
     fun recalibrate() { needsCalibration = true }
 
@@ -427,7 +434,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 delay(16)
                 val now = SystemClock.elapsedRealtime()
                 val before = eng.activatedCount
-                eng.step((tiltX - calibX).toDouble(), (tiltY - calibY).toDouble(), (now - last) / 1000.0, now)
+                eng.step((tiltX - calibX + manualX).toDouble(), (tiltY - calibY + manualY).toDouble(), (now - last) / 1000.0, now)
                 last = now
                 _circuit.value = CircuitView(
                     x = eng.x.toFloat(), y = eng.y.toFloat(),
