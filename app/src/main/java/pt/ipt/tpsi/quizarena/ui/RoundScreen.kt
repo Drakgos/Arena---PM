@@ -25,6 +25,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import pt.ipt.tpsi.quizarena.BuildConfig
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -108,6 +116,7 @@ fun RoundScreen(
     onRecalibrate: () -> Unit,
     onSensorMissing: (Boolean) -> Unit,
     onLeave: () -> Unit,
+    onManualTilt: (Float, Float) -> Unit = { _, _ -> },
 ) {
     val round = state.round ?: return
     Column(
@@ -117,7 +126,7 @@ fun RoundScreen(
         RoundTopBar(state, onLeave)
         when (round.kind) {
             RoundKind.MultipleChoice -> MultipleChoice(round, state, onAnswer)
-            RoundKind.EnergyCircuit -> EnergyCircuit(round, state, circuit, onTilt, onRecalibrate, onSensorMissing)
+            RoundKind.EnergyCircuit -> EnergyCircuit(round, state, circuit, onTilt, onRecalibrate, onSensorMissing, onManualTilt)
             RoundKind.Unsupported -> UnsupportedRound(round)
         }
     }
@@ -168,6 +177,7 @@ private fun EnergyCircuit(
     onTilt: (Float, Float) -> Unit,
     onRecalibrate: () -> Unit,
     onSensorMissing: (Boolean) -> Unit,
+    onManualTilt: (Float, Float) -> Unit,
 ) {
     val params = round.circuit ?: return
     val context = LocalContext.current
@@ -251,6 +261,8 @@ private fun EnergyCircuit(
         params.energyPoints.forEachIndexed { i, p -> NodeLabel(i + 1, p.x.toFloat(), p.y.toFloat()) }
     }
 
+    if (BuildConfig.SETAS_TESTE) TestArrows(onManualTilt)
+
     if (state.timeUp && !state.circuitSubmitted) {
         Text(
             "Tempo esgotado! Os nós ativados contam para a pontuação.",
@@ -262,6 +274,43 @@ private fun EnergyCircuit(
             color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
         )
     }
+}
+
+/**
+ * SÓ PARA TESTES NO EMULADOR (BuildConfig.SETAS_TESTE). Enquanto uma seta está premida, soma uma
+ * inclinação fixa à do acelerómetro; a física e o envio de `progress` são os mesmos do jogo real.
+ */
+@Composable
+private fun TestArrows(onManualTilt: (Float, Float) -> Unit) {
+    DisposableEffect(Unit) { onDispose { onManualTilt(0f, 0f) } }
+    Text("Setas de teste (desligadas na versão entregue)", color = ArenaYellow, style = MaterialTheme.typography.labelMedium,
+        textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+        TestArrow(Icons.Filled.KeyboardArrowLeft, "Esquerda") { onManualTilt(if (it) -TEST_TILT else 0f, 0f) }
+        TestArrow(Icons.Filled.KeyboardArrowUp, "Cima") { onManualTilt(0f, if (it) -TEST_TILT else 0f) }
+        TestArrow(Icons.Filled.KeyboardArrowDown, "Baixo") { onManualTilt(0f, if (it) TEST_TILT else 0f) }
+        TestArrow(Icons.Filled.KeyboardArrowRight, "Direita") { onManualTilt(if (it) TEST_TILT else 0f, 0f) }
+    }
+}
+
+private const val TEST_TILT = 0.3f
+
+@Composable
+private fun TestArrow(icon: ImageVector, label: String, onPressed: (Boolean) -> Unit) {
+    Box(
+        Modifier
+            .size(64.dp)
+            .background(ArenaSurface2, CircleShape)
+            .border(2.dp, ArenaYellow.copy(alpha = 0.7f), CircleShape)
+            .pointerInput(Unit) {
+                detectTapGestures(onPress = {
+                    onPressed(true)
+                    tryAwaitRelease()
+                    onPressed(false)
+                })
+            },
+        contentAlignment = Alignment.Center,
+    ) { Icon(icon, label, Modifier.size(36.dp), tint = ArenaYellow) }
 }
 
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawHoldArc(c: Offset, r: Float, fraction: Float, color: Color) {

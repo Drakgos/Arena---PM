@@ -15,6 +15,11 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
+
+        // SÓ PARA TESTES NO EMULADOR: setas que simulam a inclinação. O enunciado proíbe setas na
+        // interface, por isso ficam desligadas a menos que se compile com -PsetasTeste=true
+        // (ou setasTeste=true no gradle.properties). Nunca ligar na versão entregue.
+        buildConfigField("boolean", "SETAS_TESTE", (findProperty("setasTeste") == "true").toString())
     }
 
     buildTypes {
@@ -31,6 +36,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
