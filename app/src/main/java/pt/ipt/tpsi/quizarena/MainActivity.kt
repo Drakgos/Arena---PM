@@ -121,6 +121,7 @@ fun QuizArenaApp(vm: GameViewModel = viewModel()) {
                         onRecalibrate = vm::recalibrate,
                         onSensorMissing = vm::setSensorMissing,
                         onLeave = { confirmLeave = true },
+                        onManualTilt = vm::manualTilt,
                     )
                     Phase.Waiting -> WaitingScreen(game, onLeave = { confirmLeave = true })
                     Phase.RoundResult -> RoundResultScreen(game)

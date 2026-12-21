@@ -58,7 +58,7 @@ Tiradas no emulador (Pixel 7, Android 15), numa partida real contra o servidor o
 - **Ronda:** barra superior com "Ronda X de Y" e cronómetro decrescente sincronizado com `time_s`.
   - *Escolha múltipla:* cartões coloridos; ao tocar envia `answer` com o `options[].id` e bloqueia de imediato.
   - *Circuito de Energia:* arena em `Canvas` com nós numerados, meta, linha de sequência e anel de progresso
-    do `hold_ms`; controlo exclusivamente por acelerómetro.
+    do `hold_ms`; controlo por acelerómetro (no emulador há também setas, ver abaixo).
   - *Tipos desconhecidos:* mostra "Tipo não suportado nesta versão".
 - **Espera:** "Resposta enviada — a aguardar pelos restantes jogadores…" com o contador `answer_count`.
 - **Resultado da ronda:** certo/errado com a resposta correta (ou nós ativados no circuito), pontos ganhos
@@ -76,6 +76,15 @@ Tiradas no emulador (Pixel 7, Android 15), numa partida real contra o servidor o
   Se o tempo acabar, a app pára e o servidor atribui os nós validados em `round_end`.
 - Física local (aceleração, atrito, ressalto nas paredes), filtro passa-baixo no acelerómetro e botão
   **Calibrar** para definir a inclinação atual como neutra. As leituras do sensor nunca são enviadas.
+
+**Setas no emulador (desvio consciente ao enunciado)**
+- O enunciado proíbe setas ou outros controlos táteis de direção no circuito. A equipa não tem
+  telemóvel Android e demonstra a app no emulador, onde inclinar com o rato (Extended controls →
+  Virtual sensors) é pouco prático. Por isso o circuito mostra **quatro setas apenas quando a app
+  corre no emulador** (deteção em `sensor/Emulator.kt`).
+- As setas não substituem o acelerómetro: enquanto estão premidas somam uma inclinação fixa à do
+  sensor, e a física, o `hold_ms` e o envio de `progress`/`circuit_result` são os mesmos.
+- **Num telemóvel real as setas nunca aparecem** e o controlo é exclusivamente por acelerómetro.
 
 **Robustez e segurança**
 - JSON com `ignoreUnknownKeys = true` (e `explicitNulls = false`, `coerceInputValues = true`).
@@ -184,6 +193,8 @@ código de criação são guardados em `SharedPreferences` privadas da app, o qu
   de ajuste num telemóvel real.
 - Não há reconexão automática se a rede cair a meio da partida: a app tenta obter os resultados finais
   e, se não conseguir, mostra o erro com a opção de voltar ao início.
+- **Setas no emulador:** desvio ao requisito do controlo exclusivo por acelerómetro, limitado ao
+  emulador (ver "Setas no emulador" acima). Num dispositivo físico o requisito é cumprido.
 
 ## Registo de utilização de IA
 
